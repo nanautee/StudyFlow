@@ -1,0 +1,57 @@
+// Prisma-схема для планировщика и финансов
+// База данных: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL") // строка подключения задаётся в .env
+}
+
+// Упрощённая модель пользователя.
+// В реальном проекте сюда можно добавить регистрацию/авторизацию.
+model User {
+  id    String @id @default(cuid())
+  name  String
+  email String @unique
+
+  tasks    Task[]
+  finances FinanceRecord[]
+}
+
+// Задача в планировщике
+model Task {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  date        DateTime
+  period      String   // day | week | month
+  status      String   // pending | done
+  reminderAt  DateTime?
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Финансовая операция (расход или доход)
+model FinanceRecord {
+  id       String   @id @default(cuid())
+  type     String   // expense | income
+  title    String
+  amount   Float
+  date     DateTime
+  category String?
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
